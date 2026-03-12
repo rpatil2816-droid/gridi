@@ -51,6 +51,9 @@ public class WebSecurityConfig {
                         .requestMatchers("/api/users/**").authenticated()
                         .requestMatchers("/api/audit/**").authenticated()
 
+                        // Forecast & Grid Planning (FGPM) — requires authentication; role checked via @PreAuthorize
+                        .requestMatchers("/api/v1/forecast/**").authenticated()
+
                         // Everything else requires authentication
                         .anyRequest().authenticated()
                 )

@@ -22,8 +22,8 @@
     <!-- Java version and helpful pins -->
     <properties>
         <java.version>17</java.version>
-        <maven.compiler.plugin.version>3.11.0</maven.compiler.plugin.version>
-        <lombok.version>1.18.30</lombok.version>
+        <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
+        <lombok.version>1.18.36</lombok.version>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <maven.compiler.parameters>true</maven.compiler.parameters>
@@ -94,7 +94,7 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <version>1.18.32</version> <!-- or your managed version -->
+            <version>1.18.36</version> <!-- or your managed version -->
             <scope>provided</scope>
         </dependency>
 
