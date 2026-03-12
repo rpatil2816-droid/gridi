@@ -24,7 +24,14 @@ public class ForecastController {
     // Endpoint to trigger the forecast — only PLANNER (or ADMIN) can run
     @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     @PostMapping("/run")
-    public ResponseEntity<ForecastJob> runForecast(@RequestBody ForecastRequest request) {
+    public ResponseEntity<?> runForecast(@RequestBody ForecastRequest request) {
+        if (request.getZoneId() == null || request.getZoneId().isBlank()) {
+            return ResponseEntity.badRequest().body("zoneId is required");
+        }
+        if (request.getTargetDate() == null) {
+            return ResponseEntity.badRequest()
+                    .body("targetDate is required. Expected format: yyyy-MM-dd'T'HH:mm:ss (e.g. 2026-03-12T00:00:00)");
+        }
         ForecastJob job = forecastService.runDayAheadForecast(request.getZoneId(), request.getTargetDate());
         return ResponseEntity.ok(job);
     }

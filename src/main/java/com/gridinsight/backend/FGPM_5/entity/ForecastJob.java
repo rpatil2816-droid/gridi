@@ -27,6 +27,7 @@ public class ForecastJob {
     // Stores the 24-hour forecast results simple list of doubles for this example
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "forecast_hourly_results", joinColumns = @JoinColumn(name = "job_id"))
+    @OrderColumn(name = "hour_index")
     @Column(name = "load_value")
     private List<Double> hourlyForecast = new ArrayList<>();
 
