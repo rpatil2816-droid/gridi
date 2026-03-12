@@ -5,6 +5,7 @@ import com.gridinsight.backend.FGPM_5.entity.ForecastJob;
 import com.gridinsight.backend.FGPM_5.service.ForecastService;
 import com.gridinsight.backend.FGPM_5.repository.ForecastJobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -21,7 +22,14 @@ public class ForecastController {
     @Autowired
     private ForecastJobRepository repository;
 
-    // Endpoint to trigger the forecast — only PLANNER (or ADMIN) can run
+    /**
+     * POST /api/v1/forecast/run
+     *
+     * Triggers a day-ahead load forecast asynchronously.
+     * Returns the job immediately with status = PENDING (HTTP 202 Accepted).
+     * The actual computation runs in a background thread.
+     * The frontend should poll GET /job/{id} to track progress.
+     */
     @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     @PostMapping("/run")
     public ResponseEntity<?> runForecast(@RequestBody ForecastRequest request) {
@@ -32,11 +40,24 @@ public class ForecastController {
             return ResponseEntity.badRequest()
                     .body("targetDate is required. Expected format: yyyy-MM-dd'T'HH:mm:ss (e.g. 2026-03-12T00:00:00)");
         }
-        ForecastJob job = forecastService.runDayAheadForecast(request.getZoneId(), request.getTargetDate());
-        return ResponseEntity.ok(job);
+
+        // Step 1: Save job as PENDING and return immediately
+        ForecastJob pendingJob = forecastService.initiateForecast(
+                request.getZoneId(), request.getTargetDate());
+
+        // Step 2: Kick off the async background computation
+        forecastService.executeForecastAsync(pendingJob.getId());
+
+        // Return 202 Accepted with the PENDING job so the client can poll /job/{id}
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(pendingJob);
     }
 
-    // Endpoint to make the Job Status visible (Per AC)
+    /**
+     * GET /api/v1/forecast/job/{id}
+     *
+     * Returns the current state of a forecast job.
+     * The frontend polls this to see when status changes from PENDING → COMPLETED / FAILED.
+     */
     @PreAuthorize("hasAnyRole('PLANNER','ADMIN')")
     @GetMapping("/job/{id}")
     public ResponseEntity<ForecastJob> getJobStatus(@PathVariable Long id) {
